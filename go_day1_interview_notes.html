@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Day 1 — Interview Notes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f9f9f7;
+    color: #1a1a18;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+  .container { max-width: 740px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #5f5e5a; margin-bottom: 1.5rem; }
+
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .nav-btn {
+    font-size: 12px; padding: 5px 12px;
+    border: 0.5px solid #b4b2a9; border-radius: 20px;
+    background: transparent; color: #5f5e5a; cursor: pointer; transition: all 0.15s;
+  }
+  .nav-btn.active { background: #534AB7; color: #EEEDFE; border-color: #534AB7; }
+
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  .topic-title { font-size: 18px; font-weight: 500; color: #1a1a18; margin-bottom: 4px; }
+  .topic-sub { font-size: 13px; color: #5f5e5a; margin-bottom: 1.25rem; }
+
+  .card {
+    background: #ffffff; border: 0.5px solid #d3d1c7;
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: #1a1a18; margin-bottom: 8px; }
+  .card-body { font-size: 12px; color: #5f5e5a; line-height: 1.7; }
+
+  pre {
+    background: #f1efe8; border-radius: 8px;
+    padding: 10px 12px; font-family: 'Fira Mono', 'Consolas', monospace;
+    font-size: 11px; color: #1a1a18; overflow-x: auto;
+    margin: 8px 0; line-height: 1.6; white-space: pre;
+  }
+
+  .note {
+    background: #EEEDFE; border-radius: 8px;
+    padding: 8px 12px; font-size: 11px; color: #3C3489;
+    margin-top: 8px; line-height: 1.5;
+  }
+  .warn {
+    background: #FAEEDA; border-radius: 8px;
+    padding: 8px 12px; font-size: 11px; color: #633806;
+    margin-top: 8px; line-height: 1.5;
+  }
+  .trap {
+    background: #FCEBEB; border-radius: 8px;
+    padding: 8px 12px; font-size: 11px; color: #791F1F;
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  .q-block {
+    border-left: 3px solid #534AB7;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px; margin-bottom: 12px;
+    background: #ffffff;
+    border-top: 0.5px solid #d3d1c7;
+    border-right: 0.5px solid #d3d1c7;
+    border-bottom: 0.5px solid #d3d1c7;
+  }
+  .q-label { font-size: 10px; font-weight: 500; color: #534AB7; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .q-text { font-size: 13px; font-weight: 500; color: #1a1a18; margin-bottom: 8px; }
+  .a-text { font-size: 12px; color: #5f5e5a; line-height: 1.65; }
+
+  .difficulty { font-size: 10px; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-left: 6px; }
+  .d-easy { background: #E1F5EE; color: #085041; }
+  .d-med  { background: #FAEEDA; color: #633806; }
+  .d-hard { background: #FAECE7; color: #712B13; }
+
+  .tag-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 10px; background: #F1EFE8; color: #444441; }
+
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+    color: #888780; text-transform: uppercase;
+    margin: 1.25rem 0 0.75rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Go Day 1 — Interview Notes</h1>
+  <p class="subtitle">Variables, Functions, Structs, Pointers, Interfaces</p>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="show('vars', this)">Variables</button>
+    <button class="nav-btn" onclick="show('funcs', this)">Functions</button>
+    <button class="nav-btn" onclick="show('structs', this)">Structs</button>
+    <button class="nav-btn" onclick="show('pointers', this)">Pointers</button>
+    <button class="nav-btn" onclick="show('interfaces', this)">Interfaces</button>
+    <button class="nav-btn" onclick="show('qs', this)">Interview Q&A</button>
+  </div>
+
+  <!-- VARIABLES -->
+  <div class="section visible" id="vars">
+    <div class="topic-title">Variables</div>
+    <div class="topic-sub">Declaration styles, zero values, and type system basics</div>
+
+    <div class="card">
+      <div class="card-title">3 ways to declare a variable</div>
+      <pre>// 1. Full declaration (use when type matters)
+var name string = "Alice"
+
+// 2. Type inferred
+var age = 25
+
+// 3. Short declaration — most common inside functions
+city := "Bangalore"</pre>
+      <div class="note">:= only works inside functions. Package-level variables must use var.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Zero values — Go initializes everything</div>
+      <pre>var i int     // 0
+var f float64 // 0.0
+var b bool    // false
+var s string  // ""
+var p *int    // nil</pre>
+      <div class="note">Unlike C/Java, Go never has uninitialized garbage. Every type has a predictable zero value.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Constants and iota</div>
+      <pre>const Pi = 3.14159
+
+// iota = auto-incrementing counter in const blocks
+type Direction int
+const (
+    North Direction = iota // 0
+    East                   // 1
+    South                  // 2
+    West                   // 3
+)</pre>
+      <div class="note">iota is Go's way of doing enums. Common interview topic.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Multiple assignment + blank identifier</div>
+      <pre>x, y := 10, 20
+x, y = y, x  // swap — no temp variable needed
+
+// _ discards values you don't need
+val, _ := strconv.Atoi("42")</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Slices vs arrays — know the difference</div>
+      <pre>// Array — fixed size, value type
+arr := [3]int{1, 2, 3}
+
+// Slice — dynamic, reference type (backed by array)
+s := []int{1, 2, 3}
+s = append(s, 4)
+
+// Make a slice with length and capacity
+s2 := make([]int, 3, 10) // len=3, cap=10</pre>
+      <div class="warn">Slices are references — modifying a slice can affect the original backing array. Classic bug source.</div>
+    </div>
+  </div>
+
+  <!-- FUNCTIONS -->
+  <div class="section" id="funcs">
+    <div class="topic-title">Functions</div>
+    <div class="topic-sub">Multiple returns, variadic, closures, defer — Go's function model</div>
+
+    <div class="card">
+      <div class="card-title">Multiple return values — Go's signature feature</div>
+      <pre>func divide(a, b float64) (float64, error) {
+    if b == 0 {
+        return 0, errors.New("division by zero")
+    }
+    return a / b, nil
+}
+
+result, err := divide(10, 2)
+if err != nil {
+    log.Fatal(err)
+}</pre>
+      <div class="note">In Go, errors are values returned explicitly — no exceptions. Always check err != nil.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Named return values</div>
+      <pre>func minMax(arr []int) (min, max int) {
+    min, max = arr[0], arr[0]
+    for _, v := range arr[1:] {
+        if v &lt; min { min = v }
+        if v &gt; max { max = v }
+    }
+    return // naked return — returns named values
+}</pre>
+      <div class="warn">Naked returns reduce readability in long functions. Use sparingly.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Variadic functions</div>
+      <pre>func sum(nums ...int) int {
+    total := 0
+    for _, n := range nums {
+        total += n
+    }
+    return total
+}
+
+sum(1, 2, 3)         // 6
+nums := []int{1,2,3}
+sum(nums...)         // spread slice with ...</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">First-class functions + closures</div>
+      <pre>func makeCounter() func() int {
+    count := 0
+    return func() int {
+        count++       // captures count from outer scope
+        return count
+    }
+}
+
+counter := makeCounter()
+counter() // 1
+counter() // 2
+counter() // 3</pre>
+      <div class="note">The inner function "closes over" count — this variable lives as long as the closure does.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Defer — runs when function returns</div>
+      <pre>func readFile(path string) error {
+    f, err := os.Open(path)
+    if err != nil { return err }
+    defer f.Close() // guaranteed to run, even on panic
+
+    // ... read file ...
+    return nil
+}
+
+// Defers stack — LIFO order
+defer fmt.Println("third")
+defer fmt.Println("second")
+defer fmt.Println("first")
+// prints: first, second, third</pre>
+      <div class="note">defer is how Go handles cleanup — replaces finally blocks from other languages.</div>
+    </div>
+  </div>
+
+  <!-- STRUCTS -->
+  <div class="section" id="structs">
+    <div class="topic-title">Structs</div>
+    <div class="topic-sub">Go's way of grouping data — no classes, but everything you need</div>
+
+    <div class="card">
+      <div class="card-title">Defining and instantiating structs</div>
+      <pre>type User struct {
+    ID    int
+    Name  string
+    Email string
+    Age   int
+}
+
+// Struct literal (preferred — named fields)
+u := User{ID: 1, Name: "Alice", Email: "a@x.com"}
+
+// Zero value struct
+var u2 User  // all fields zero-valued
+
+// Pointer to struct
+up := &amp;User{Name: "Bob"}</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Methods on structs</div>
+      <pre>// Value receiver — gets a copy
+func (u User) Greet() string {
+    return "Hi, I'm " + u.Name
+}
+
+// Pointer receiver — can modify the original
+func (u *User) Birthday() {
+    u.Age++
+}
+
+u := User{Name: "Alice", Age: 25}
+u.Birthday()   // u.Age is now 26
+fmt.Println(u.Greet())</pre>
+      <div class="note">Use pointer receivers when: (1) you need to mutate the struct, or (2) struct is large (avoid copying).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Embedding — Go's composition over inheritance</div>
+      <pre>type Animal struct { Name string }
+func (a Animal) Speak() string { return a.Name + " makes a sound" }
+
+type Dog struct {
+    Animal        // embedded — promotes all fields &amp; methods
+    Breed string
+}
+
+d := Dog{Animal: Animal{Name: "Rex"}, Breed: "Lab"}
+d.Speak()  // works — promoted from Animal
+d.Name     // works — promoted field</pre>
+      <div class="note">Go has no inheritance. Embedding is how you reuse behavior — it's composition, not inheritance.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Struct tags — used heavily in real projects</div>
+      <pre>type User struct {
+    ID    int    `json:"id" db:"user_id"`
+    Name  string `json:"name" db:"full_name"`
+    Email string `json:"email,omitempty"`
+}
+// omitempty — omits field if zero value in JSON output</pre>
+      <div class="note">Tags are metadata strings read by packages like encoding/json, sqlx, etc. via reflection.</div>
+    </div>
+  </div>
+
+  <!-- POINTERS -->
+  <div class="section" id="pointers">
+    <div class="topic-title">Pointers</div>
+    <div class="topic-sub">Memory addresses in Go — simpler than C, but the same core idea</div>
+
+    <div class="card">
+      <div class="card-title">Pointer basics</div>
+      <pre>x := 42
+p := &amp;x        // p is a *int, holds memory address of x
+fmt.Println(*p) // dereference — prints 42
+
+*p = 100       // modify value at that address
+fmt.Println(x) // x is now 100
+
+// new() allocates zeroed memory, returns pointer
+p2 := new(int)  // *int pointing to 0</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pass by value vs pass by pointer</div>
+      <pre>// Pass by value — function gets a copy, original unchanged
+func doubleVal(n int) int { return n * 2 }
+
+// Pass by pointer — function can modify original
+func doublePtr(n *int) { *n *= 2 }
+
+x := 5
+doubleVal(x)   // x still 5
+doublePtr(&amp;x)  // x is now 10</pre>
+      <div class="warn">Go is always pass-by-value. When you pass a pointer, you pass the value of the address — not a reference.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">When slices/maps behave like references</div>
+      <pre>// Slices and maps hold a pointer internally
+func addItem(s []int) { s = append(s, 99) } // doesn't work
+func addItemPtr(s *[]int) { *s = append(*s, 99) } // works
+
+// Maps always act as references
+func addKey(m map[string]int) {
+    m["new"] = 1  // modifies original map
+}
+
+m := map[string]int{"a": 1}
+addKey(m)
+fmt.Println(m["new"]) // 1</pre>
+      <div class="note">Maps are reference types. Slices are reference types for reads, but append may return a new slice.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Nil pointers — the most common runtime panic</div>
+      <pre>var p *User        // nil pointer
+fmt.Println(p)     // &lt;nil&gt;
+// p.Name          // PANIC: nil pointer dereference
+
+// Always guard before dereferencing
+if p != nil {
+    fmt.Println(p.Name)
+}</pre>
+      <div class="trap">Nil pointer dereference is the #1 runtime crash in Go programs. Always check before using a pointer.</div>
+    </div>
+  </div>
+
+  <!-- INTERFACES -->
+  <div class="section" id="interfaces">
+    <div class="topic-title">Interfaces</div>
+    <div class="topic-sub">Go's most powerful feature — implicit satisfaction, zero coupling</div>
+
+    <div class="card">
+      <div class="card-title">Defining and implementing interfaces</div>
+      <pre>type Shape interface {
+    Area() float64
+    Perimeter() float64
+}
+
+type Rectangle struct { Width, Height float64 }
+func (r Rectangle) Area() float64      { return r.Width * r.Height }
+func (r Rectangle) Perimeter() float64 { return 2*(r.Width+r.Height) }
+
+type Circle struct { Radius float64 }
+func (c Circle) Area() float64      { return math.Pi * c.Radius * c.Radius }
+func (c Circle) Perimeter() float64 { return 2 * math.Pi * c.Radius }
+
+var s Shape = Rectangle{3, 4}
+s = Circle{5}  // also satisfies Shape</pre>
+      <div class="note">Interfaces are satisfied implicitly. No "implements" keyword. This is called structural typing (duck typing).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">The empty interface and type assertions</div>
+      <pre>// interface{} (or any in Go 1.18+) accepts any type
+func printAny(v interface{}) { fmt.Println(v) }
+
+var i interface{} = "hello"
+s, ok := i.(string)  // s = "hello", ok = true
+n, ok := i.(int)     // n = 0, ok = false (safe)
+
+// Type switch
+switch v := i.(type) {
+case string: fmt.Println("string:", v)
+case int:    fmt.Println("int:", v)
+default:     fmt.Println("other")
+}</pre>
+      <div class="warn">Type assertion without the ok check panics if the type doesn't match. Always use the two-value form.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Key standard library interfaces to know</div>
+      <pre>// io.Reader — anything you can read from
+type Reader interface { Read(p []byte) (n int, err error) }
+
+// io.Writer — anything you can write to
+type Writer interface { Write(p []byte) (n int, err error) }
+
+// error — the built-in error interface
+type error interface { Error() string }
+
+// fmt.Stringer — controls how a type prints
+type Stringer interface { String() string }
+
+// Implement Stringer:
+func (u User) String() string {
+    return fmt.Sprintf("User(%d: %s)", u.ID, u.Name)
+}</pre>
+      <div class="note">Knowing these standard interfaces is essential. io.Reader/Writer are everywhere in HTTP, file I/O, and testing.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Interface composition</div>
+      <pre>type Reader interface { Read(p []byte) (int, error) }
+type Writer interface { Write(p []byte) (int, error) }
+
+// Compose interfaces from smaller ones
+type ReadWriter interface {
+    Reader
+    Writer
+}
+
+// io.ReadWriteCloser from stdlib:
+type ReadWriteCloser interface {
+    Reader
+    Writer
+    Closer
+}</pre>
+      <div class="note">Prefer small, focused interfaces. "The bigger the interface, the weaker the abstraction" — Rob Pike.</div>
+    </div>
+  </div>
+
+  <!-- INTERVIEW Q&A -->
+  <div class="section" id="qs">
+    <div class="topic-title">Interview questions</div>
+    <div class="topic-sub">Real questions asked at Amazon, Google, and Go-focused interviews</div>
+
+    <div class="section-label">Variables &amp; types</div>
+
+    <div class="q-block">
+      <div class="q-label">Q1 <span class="difficulty d-easy">easy</span></div>
+      <div class="q-text">What is the zero value of a pointer, slice, map, and channel in Go?</div>
+      <div class="a-text">All are nil. Go initializes every variable to its zero value — nil for reference types, 0 for numbers, false for bool, "" for string. This is guaranteed, unlike C where uninitialized memory is undefined.</div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q2 <span class="difficulty d-easy">easy</span></div>
+      <div class="q-text">What is the difference between an array and a slice in Go?</div>
+      <div class="a-text">An array has a fixed size that is part of its type — [3]int and [4]int are different types. A slice is a dynamic view over an underlying array with a length and a capacity. Slices are reference types; copying a slice copies the header (pointer, len, cap) not the data. Arrays are value types — copying an array copies all elements.</div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q3 <span class="difficulty d-med">medium</span></div>
+      <div class="q-text">What happens when you append to a slice that has no more capacity?</div>
+      <div class="a-text">Go allocates a new backing array (usually doubling capacity for small slices), copies all existing elements, and returns a new slice header pointing to the new array. The original slice still points to the old array and is unaffected. This is why you must always use the return value of append: s = append(s, val).</div>
+    </div>
+
+    <div class="section-label">Functions</div>
+
+    <div class="q-block">
+      <div class="q-label">Q4 <span class="difficulty d-easy">easy</span></div>
+      <div class="q-text">How does error handling work in Go? Why no exceptions?</div>
+      <div class="a-text">Errors in Go are values returned as the last return value of a function, conventionally of type error. You check err != nil after every call that can fail. Go's designers rejected exceptions because they create implicit control flow and make it hard to reason about what a function can do. Explicit error handling makes code more predictable and readable, even if more verbose.</div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q5 <span class="difficulty d-med">medium</span></div>
+      <div class="q-text">What is a closure and where would you use one in a real project?</div>
+      <div class="a-text">A closure is a function that captures variables from its enclosing scope. Real use cases: middleware factories (a function that takes config and returns an http.Handler), counters/generators (makeCounter pattern), memoization, and event callbacks. In the URL shortener, you'd use a closure to pass the DB connection pool into HTTP handler functions without making it a global.</div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q6 <span class="difficulty d-med">medium</span></div>
+      <div class="q-text">In what order do deferred functions run? What are common use cases?</div>
+      <div class="a-text">Deferred calls run in LIFO (last-in, first-out) order when the surrounding function returns — whether normally or via panic. Common uses: closing files/DB connections, unlocking mutexes, logging function exit, and rolling back transactions. Key subtlety: deferred functions can read and modify named return values, which is used to implement cleanup that changes the error being returned.</div>
+    </div>
+
+    <div class="section-label">Structs &amp; pointers</div>
+
+    <div class="q-block">
+      <div class="q-label">Q7 <span class="difficulty d-med">medium</span></div>
+      <div class="q-text">When should you use a pointer receiver vs a value receiver on a method?</div>
+      <div class="a-text">Use a pointer receiver when: (1) the method needs to mutate the receiver, (2) the struct is large and you want to avoid copying, (3) consistency — if any method needs a pointer receiver, use pointer for all methods on that type. Use value receiver when the struct is small, immutable, and you want value semantics. Mixing receiver types on the same struct causes confusion about whether methods satisfy interfaces.</div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q8 <span class="difficulty d-med">medium</span></div>
+      <div class="q-text">Is Go pass by value or pass by reference?</div>
+      <div class="a-text">Always pass by value. When you pass a pointer, Go copies the pointer value (the memory address) — not the data it points to. When you pass a slice, Go copies the slice header (pointer to array, len, cap). This is why you can mutate map and slice contents inside a function (the pointer is copied but points to the same data), but you cannot make append stick without returning the new slice.</div>
+    </div>
+
+    <div class="section-label">Interfaces</div>
+
+    <div class="q-block">
+      <div class="q-label">Q9 <span class="difficulty d-med">medium</span></div>
+      <div class="q-text">What does it mean that interfaces are satisfied implicitly in Go?</div>
+      <div class="a-text">A type satisfies an interface simply by implementing all the methods it declares — no "implements" keyword, no registration. This decouples packages: a type in package A can satisfy an interface defined in package B without either package knowing about the other. This is the opposite of Java's explicit implements. It enables very clean dependency injection and makes testing easy — you define an interface near where it's used, not where the type is defined.</div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q10 <span class="difficulty d-hard">hard</span></div>
+      <div class="q-text">What is the difference between a nil interface and an interface holding a nil pointer? Why does this cause bugs?</div>
+      <div class="a-text">An interface value has two components internally: a type and a value. A nil interface has both set to nil — comparing it to nil returns true. An interface holding a nil pointer has the type set (non-nil) but value set to nil — comparing to nil returns false, even though the underlying pointer is nil. Classic bug: returning (*MyError)(nil) as an error interface — the caller checks err != nil and it's true, even though there's no real error. Fix: always return nil (untyped) for the error interface, not a typed nil pointer.</div>
+      <div class="tag-row"><span class="tag">tricky</span><span class="tag">very common</span><span class="tag">senior-level</span></div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label">Q11 <span class="difficulty d-hard">hard</span></div>
+      <div class="q-text">How would you design a storage layer for the URL shortener using interfaces?</div>
+      <div class="a-text">Define a Repository interface: CreateURL, GetByCode, IncrementClicks. Have a PostgresRepository struct that implements it using real DB calls. In tests, implement a MockRepository with in-memory maps — no real DB needed. The HTTP handlers only depend on the interface, not the concrete type. This is dependency injection via interfaces and makes unit testing handlers trivial.</div>
+      <div class="tag-row"><span class="tag">design</span><span class="tag">project-relevant</span></div>
+    </div>
+  </div>
+
+</div>
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('visible');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
